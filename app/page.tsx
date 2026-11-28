@@ -16,10 +16,19 @@ import {
   CheckCircle2,
   AlertTriangle,
   ExternalLink,
+  Upload,
 } from 'lucide-react';
 
 type Mode = 'traveller' | 'worker';
 type TravellerTab = 'places' | 'route' | 'ai';
+
+interface AiCheckResult {
+  score: number;
+  rating: string;
+  mobility_notes: string;
+  vision_notes: string;
+  recommended_fix: string;
+}
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>('traveller');
@@ -33,7 +42,13 @@ export default function Home() {
   const [showSettings, setShowSettings] = useState(false);
   const [bigText, setBigText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
-  const [aiResult, setAiResult] = useState<string | null>(null);
+
+  // AI Check states
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiResult, setAiResult] = useState<AiCheckResult | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -74,6 +89,40 @@ export default function Home() {
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
     await supabase.from('reports').update({ status }).eq('id', id);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setSelectedFile(file);
+    setAiError(null);
+    setAiResult(null);
+    if (file) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl(null);
+    }
+  };
+
+  const runLiveAiCheck = async () => {
+    if (!selectedFile) return;
+    setAiLoading(true);
+    setAiError(null);
+    setAiResult(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      const res = await fetch('/api/ai-check', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        setAiError(data.error || 'Could not analyze photo.');
+      } else {
+        setAiResult(data as AiCheckResult);
+      }
+    } catch {
+      setAiError('Network error while contacting Gemini AI.');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const downloadCsv = () => {
@@ -369,41 +418,128 @@ export default function Home() {
             )}
 
             {tab === 'ai' && (
-              <div className={`p-6 rounded-2xl space-y-4 ${cardClass}`}>
-                <h2 className="text-xl font-bold">AI Footpath &amp; Ramp Check</h2>
-                <p className="text-sm opacity-80">
-                  Upload a gate or footpath photo (avoid capturing faces) or test with a
-                  campus sample below.
-                </p>
+              <div className={`p-6 rounded-2xl space-y-5 ${cardClass}`}>
+                <div>
+                  <h2 className="text-xl font-bold">AI Footpath &amp; Ramp Check</h2>
+                  <p className="text-sm opacity-80">
+                    Upload a campus gate, ramp, or footpath photo (please avoid capturing
+                    people&apos;s faces) for a live Gemini accessibility audit.
+                  </p>
+                </div>
 
-                <div className="flex flex-wrap gap-3">
+                {/* Live Upload Box */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="px-4 py-2.5 rounded-xl border-2 border-dashed border-neutral-400 cursor-pointer font-semibold flex items-center gap-2 hover:bg-neutral-100 hover:text-black">
+                    <Upload className="w-4 h-4" />
+                    {selectedFile ? selectedFile.name : 'Choose a Campus Photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+
                   <button
-                    onClick={() =>
-                      setAiResult(
-                        'Score: 89/100 (Easy) — Concrete ramp detected, mild slope, no obstacles blocking entry.'
-                      )
-                    }
-                    className="px-4 py-2.5 rounded-xl bg-black text-[#FACC15] font-semibold"
+                    onClick={runLiveAiCheck}
+                    disabled={!selectedFile || aiLoading}
+                    className="px-5 py-2.5 rounded-xl bg-black text-[#FACC15] font-semibold disabled:opacity-40"
                   >
-                    Test Sample: AB1 Ramp
-                  </button>
-                  <button
-                    onClick={() =>
-                      setAiResult(
-                        'Score: 34/100 (Poor) — 4 unmarked steps detected with no side ramp. Route will avoid this path.'
-                      )
-                    }
-                    className="px-4 py-2.5 rounded-xl border border-neutral-300 font-semibold"
-                  >
-                    Test Sample: Boys Hostel Steps
+                    {aiLoading ? 'Analyzing with Gemini...' : 'Analyze with Gemini AI'}
                   </button>
                 </div>
 
-                {aiResult && (
-                  <div className="p-4 rounded-xl bg-[#FACC15]/20 border border-[#FACC15] font-medium">
-                    {aiResult}
+                {previewUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={previewUrl}
+                    alt="Uploaded campus path preview"
+                    className="w-full max-h-64 object-cover rounded-2xl border border-neutral-200"
+                  />
+                )}
+
+                {aiError && (
+                  <div className="p-4 rounded-xl bg-red-100 text-red-900 border border-red-300 text-sm font-medium">
+                    {aiError}
                   </div>
                 )}
+
+                {aiResult && (
+                  <div className="p-5 rounded-2xl bg-[#FACC15]/15 border-2 border-[#FACC15] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-black border ${scoreColor(
+                          aiResult.score
+                        )}`}
+                      >
+                        Score: {aiResult.score}/100 ({aiResult.rating})
+                      </span>
+                      <button
+                        onClick={() =>
+                          speak(
+                            `Accessibility score ${aiResult.score} out of 100, rated ${aiResult.rating}. Mobility: ${aiResult.mobility_notes}. Vision: ${aiResult.vision_notes}. Suggested fix: ${aiResult.recommended_fix}`
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-black text-[#FACC15] text-xs font-semibold flex items-center gap-1.5"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        Read result aloud
+                      </button>
+                    </div>
+                    <div className="text-sm">
+                      <strong>Wheelchair / Mobility:</strong> {aiResult.mobility_notes}
+                    </div>
+                    <div className="text-sm">
+                      <strong>Blind / Low-Vision:</strong> {aiResult.vision_notes}
+                    </div>
+                    <div className="text-sm">
+                      <strong>Recommended Maintenance Fix:</strong>{' '}
+                      {aiResult.recommended_fix}
+                    </div>
+                  </div>
+                )}
+
+                {/* Offline Demo Backup Buttons */}
+                <div className="pt-2 border-t border-neutral-200">
+                  <div className="text-xs font-semibold opacity-60 mb-2">
+                    Quick Demo Samples (works offline):
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() =>
+                        setAiResult({
+                          score: 89,
+                          rating: 'Easy',
+                          mobility_notes:
+                            'Smooth concrete ramp with gentle incline and clear entry width.',
+                          vision_notes:
+                            'Clear handrail contrast; adding yellow edge striping would help low-vision users.',
+                          recommended_fix: 'Add yellow high-contrast strip along ramp edges.',
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl border border-neutral-300 text-sm font-semibold"
+                    >
+                      Sample: AB1 Ramp
+                    </button>
+                    <button
+                      onClick={() =>
+                        setAiResult({
+                          score: 34,
+                          rating: 'Poor',
+                          mobility_notes:
+                            '4 steep steps with no side ramp; inaccessible for wheelchairs.',
+                          vision_notes:
+                            'Unmarked step edges with no tactile warning blocks before descent.',
+                          recommended_fix:
+                            'Install modular side ramp and tactile warning strip.',
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl border border-neutral-300 text-sm font-semibold"
+                    >
+                      Sample: Boys Hostel Steps
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </>
