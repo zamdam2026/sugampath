@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import type { Place, Report, ReportStatus } from '@/types/database';
 import {
   MapPin,
   Route,
@@ -17,113 +19,44 @@ import {
 
 type Mode = 'traveller' | 'worker';
 type TravellerTab = 'places' | 'route' | 'ai';
-type IssueStatus = 'open' | 'working' | 'fixed';
-
-interface CampusPlace {
-  id: string;
-  name: string;
-  score: number;
-  hasRamp: boolean;
-  hasSteps: boolean;
-  surface: string;
-  notes: string;
-}
-
-interface BarrierIssue {
-  id: string;
-  placeName: string;
-  title: string;
-  note: string;
-  status: IssueStatus;
-}
-
-const INITIAL_PLACES: CampusPlace[] = [
-  {
-    id: 'academic-block',
-    name: 'Academic Block',
-    score: 94,
-    hasRamp: true,
-    hasSteps: false,
-    surface: 'Smooth paved',
-    notes: 'Step-free ramp at main entrance near lift.',
-  },
-  {
-    id: 'lab-complex',
-    name: 'Laboratory Complex',
-    score: 86,
-    hasRamp: true,
-    hasSteps: false,
-    surface: 'Mostly smooth',
-    notes: 'Wide doorway and side ramp available.',
-  },
-  {
-    id: 'main-gate',
-    name: 'VIT Bhopal Main Gate',
-    score: 78,
-    hasRamp: true,
-    hasSteps: true,
-    surface: 'Paved with minor slope',
-    notes: 'Use left pedestrian lane to avoid speed breaker.',
-  },
-  {
-    id: 'boys-hostel-1',
-    name: 'Boys Hostel Block 1',
-    score: 64,
-    hasRamp: true,
-    hasSteps: true,
-    surface: 'Uneven near side gate',
-    notes: 'Front has stairs; ramp is on the east entrance.',
-  },
-  {
-    id: 'girls-hostel',
-    name: 'Girls Hostel Block',
-    score: 88,
-    hasRamp: true,
-    hasSteps: false,
-    surface: 'Smooth concrete',
-    notes: 'Well-lit ramp and ground-floor accessible rooms.',
-  },
-];
-
-const INITIAL_ISSUES: BarrierIssue[] = [
-  {
-    id: 'ISS-101',
-    placeName: 'Academic Block',
-    title: 'Parked bikes blocking side ramp',
-    note: 'Reported near east wing entrance.',
-    status: 'open',
-  },
-  {
-    id: 'ISS-102',
-    placeName: 'Boys Hostel Block 1',
-    title: 'Broken paving tile on walkway',
-    note: 'Wheelchair casters catch on gap.',
-    status: 'working',
-  },
-  {
-    id: 'ISS-103',
-    placeName: 'VIT Bhopal Main Gate',
-    title: 'Low-visibility curb at crossing',
-    note: 'Needs yellow high-contrast paint.',
-    status: 'fixed',
-  },
-];
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>('traveller');
   const [tab, setTab] = useState<TravellerTab>('places');
   const [query, setQuery] = useState('');
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [loading, setLoading] = useState(true);
   const [fromId, setFromId] = useState('main-gate');
   const [toId, setToId] = useState('academic-block');
-  const [issues, setIssues] = useState<BarrierIssue[]>(INITIAL_ISSUES);
   const [showSettings, setShowSettings] = useState(false);
   const [bigText, setBigText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
   const [aiResult, setAiResult] = useState<string | null>(null);
 
-  const filteredPlaces = INITIAL_PLACES.filter((p) =>
+  useEffect(() => {
+    async function loadData() {
+      setLoading(true);
+      const [placesRes, reportsRes] = await Promise.all([
+        supabase.from('places').select('*').order('score', { ascending: false }),
+        supabase.from('reports').select('*').order('created_at', { ascending: false }),
+      ]);
+
+      if (placesRes.data) setPlaces(placesRes.data as Place[]);
+      if (reportsRes.data) setReports(reportsRes.data as Report[]);
+      setLoading(false);
+    }
+    loadData();
+  }, []);
+
+  const filteredPlaces = places.filter((p) =>
     p.name.toLowerCase().includes(query.toLowerCase())
   );
+
+  const getPlaceName = (placeId: string | null) => {
+    if (!placeId) return 'VIT Bhopal Campus';
+    return places.find((p) => p.id === placeId)?.name ?? placeId;
+  };
 
   const speak = (text: string) => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -132,16 +65,22 @@ export default function Home() {
     }
   };
 
-  const updateIssueStatus = (id: string, status: IssueStatus) => {
-    setIssues((prev) =>
+  const updateReportStatus = async (id: string, status: ReportStatus) => {
+    // Optimistically update UI immediately
+    setReports((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
+    // Save change to Supabase
+    await supabase.from('reports').update({ status }).eq('id', id);
   };
 
   const downloadCsv = () => {
     const header = 'ID,Place,Problem,Status,Note\n';
-    const rows = issues
-      .map((i) => `"${i.id}","${i.placeName}","${i.title}","${i.status}","${i.note}"`)
+    const rows = reports
+      .map(
+        (r) =>
+          `"${r.id}","${getPlaceName(r.place_id)}","${r.title}","${r.status}","${r.note ?? ''}"`
+      )
       .join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -180,11 +119,10 @@ export default function Home() {
             </div>
             <div>
               <div className="font-bold leading-tight">SugamPath</div>
-              <div className="text-xs opacity-70">VIT Bhopal Campus</div>
+              <div className="text-xs opacity-70">VIT Bhopal · Live DB</div>
             </div>
           </div>
 
-          {/* Mode Switcher */}
           <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 text-neutral-900">
             <button
               onClick={() => setMode('traveller')}
@@ -216,9 +154,12 @@ export default function Home() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-6">
-        {mode === 'traveller' ? (
+        {loading ? (
+          <div className={`p-8 rounded-2xl text-center ${cardClass}`}>
+            Loading VIT Bhopal accessibility data from Supabase...
+          </div>
+        ) : mode === 'traveller' ? (
           <>
-            {/* Traveller Sub-Tabs */}
             <div className="flex gap-2 mb-6 border-b border-neutral-200 pb-2">
               <button
                 onClick={() => setTab('places')}
@@ -229,7 +170,7 @@ export default function Home() {
                 }`}
               >
                 <MapPin className="w-4 h-4" />
-                Places
+                Places ({places.length})
               </button>
               <button
                 onClick={() => setTab('route')}
@@ -255,7 +196,6 @@ export default function Home() {
               </button>
             </div>
 
-            {/* TAB 1: PLACES */}
             {tab === 'places' && (
               <div className="space-y-4">
                 <div className="relative">
@@ -284,23 +224,27 @@ export default function Home() {
 
                       <div className="flex flex-wrap gap-2 my-3 text-xs font-medium">
                         <span className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-800">
-                          Surface: {place.surface}
+                          Surface: {place.surface ?? 'Not checked'}
                         </span>
                         <span className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-800">
-                          Ramp: {place.hasRamp ? 'Yes' : 'No'}
+                          Ramp: {place.has_ramp ? 'Yes' : 'No'}
                         </span>
                         <span className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-800">
-                          Steps: {place.hasSteps ? 'Has steps' : 'Step-free'}
+                          Steps: {place.has_steps ? 'Has steps' : 'Step-free'}
                         </span>
                       </div>
 
-                      <p className="text-sm opacity-80 mb-4">{place.notes}</p>
+                      <p className="text-sm opacity-80 mb-4">
+                        {place.notes ?? 'No extra notes yet.'}
+                      </p>
 
                       <div className="flex gap-2">
                         <button
                           onClick={() =>
                             speak(
-                              `${place.name}. Accessibility score ${place.score} out of 100. ${place.notes}`
+                              `${place.name}. Accessibility score ${place.score} out of 100. ${
+                                place.notes ?? ''
+                              }`
                             )
                           }
                           className="px-3 py-2 rounded-xl border border-neutral-300 text-sm font-semibold flex items-center gap-1.5"
@@ -324,7 +268,6 @@ export default function Home() {
               </div>
             )}
 
-            {/* TAB 2: SAFE PATH */}
             {tab === 'route' && (
               <div className={`p-6 rounded-2xl space-y-5 ${cardClass}`}>
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -335,7 +278,7 @@ export default function Home() {
                       onChange={(e) => setFromId(e.target.value)}
                       className="w-full p-3 rounded-xl border border-neutral-300 text-black bg-white"
                     >
-                      {INITIAL_PLACES.map((p) => (
+                      {places.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
                         </option>
@@ -349,7 +292,7 @@ export default function Home() {
                       onChange={(e) => setToId(e.target.value)}
                       className="w-full p-3 rounded-xl border border-neutral-300 text-black bg-white"
                     >
-                      {INITIAL_PLACES.map((p) => (
+                      {places.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
                         </option>
@@ -361,8 +304,8 @@ export default function Home() {
                 <div className="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950">
                   <div className="font-bold mb-1">Recommended Step-Free Route</div>
                   <p className="text-sm">
-                    Via Main Walkway Ramp · ~260m · Smooth concrete · 0 steps (avoids
-                    curb shortcut).
+                    {getPlaceName(fromId)} → {getPlaceName(toId)} · Step-free paved
+                    walkway · Avoids reported barriers.
                   </p>
                 </div>
 
@@ -370,13 +313,12 @@ export default function Home() {
                   <MapPin className="w-8 h-8 mb-2" />
                   <div className="font-semibold">VIT Bhopal Leaflet Map Slot</div>
                   <div className="text-sm">
-                    Member 2 plugs the interactive Leaflet map component here.
+                    Ready to drop in the interactive Leaflet map using your Supabase coordinates.
                   </div>
                 </div>
               </div>
             )}
 
-            {/* TAB 3: AI PHOTO CHECK */}
             {tab === 'ai' && (
               <div className={`p-6 rounded-2xl space-y-4 ${cardClass}`}>
                 <h2 className="text-xl font-bold">AI Footpath &amp; Ramp Check</h2>
@@ -417,11 +359,10 @@ export default function Home() {
             )}
           </>
         ) : (
-          /* CAMPUS TEAM / AUDITOR VIEW */
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-bold">Campus Fix List</h1>
+                <h1 className="text-2xl font-bold">Campus Fix List (Live Supabase)</h1>
                 <p className="text-sm opacity-75">
                   Track and resolve accessibility barriers across VIT Bhopal.
                 </p>
@@ -439,48 +380,48 @@ export default function Home() {
               <div className={`p-4 rounded-2xl ${cardClass}`}>
                 <div className="text-xs opacity-70">Open Problems</div>
                 <div className="text-2xl font-black text-red-600">
-                  {issues.filter((i) => i.status === 'open').length}
+                  {reports.filter((r) => r.status === 'open').length}
                 </div>
               </div>
               <div className={`p-4 rounded-2xl ${cardClass}`}>
                 <div className="text-xs opacity-70">Working On It</div>
                 <div className="text-2xl font-black text-amber-600">
-                  {issues.filter((i) => i.status === 'working').length}
+                  {reports.filter((r) => r.status === 'working').length}
                 </div>
               </div>
               <div className={`p-4 rounded-2xl ${cardClass}`}>
                 <div className="text-xs opacity-70">Fixed</div>
                 <div className="text-2xl font-black text-green-600">
-                  {issues.filter((i) => i.status === 'fixed').length}
+                  {reports.filter((r) => r.status === 'fixed').length}
                 </div>
               </div>
             </div>
 
             <div className="space-y-3">
-              {issues.map((issue) => (
+              {reports.map((report) => (
                 <div
-                  key={issue.id}
+                  key={report.id}
                   className={`p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4 ${cardClass}`}
                 >
                   <div>
                     <div className="text-xs font-bold opacity-60">
-                      {issue.id} · {issue.placeName}
+                      {getPlaceName(report.place_id)}
                     </div>
                     <div className="font-bold text-lg flex items-center gap-2">
-                      {issue.status === 'fixed' ? (
+                      {report.status === 'fixed' ? (
                         <CheckCircle2 className="w-5 h-5 text-green-600" />
                       ) : (
                         <AlertTriangle className="w-5 h-5 text-amber-500" />
                       )}
-                      {issue.title}
+                      {report.title}
                     </div>
-                    <div className="text-sm opacity-80">{issue.note}</div>
+                    <div className="text-sm opacity-80">{report.note}</div>
                   </div>
 
                   <select
-                    value={issue.status}
+                    value={report.status}
                     onChange={(e) =>
-                      updateIssueStatus(issue.id, e.target.value as IssueStatus)
+                      updateReportStatus(report.id, e.target.value as ReportStatus)
                     }
                     className="px-3 py-2 rounded-xl border border-neutral-300 font-semibold text-black bg-white"
                   >
@@ -495,7 +436,6 @@ export default function Home() {
         )}
       </main>
 
-      {/* Settings Modal */}
       {showSettings && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className={`w-full max-w-md p-6 rounded-2xl space-y-4 ${cardClass}`}>
