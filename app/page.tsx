@@ -401,4 +401,272 @@ export default function Home() {
                         </div>
                         <p className="text-sm">
                           Score: {toPlace.score}/100 · {toPlace.surface} ·{' '}
-                          {toPlace.has_ramp ? 'Ramp available' :
+                          {toPlace.has_ramp ? 'Ramp available' : 'No ramp'} · {toPlace.notes}
+                        </p>
+                      </div>
+                      <a
+                        href={googleMapsDirectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-black text-[#FACC15] text-sm font-semibold flex items-center gap-1.5"
+                      >
+                        Open Walking Route in Google Maps
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {googleMapsEmbedUrl && (
+                  <div className="rounded-2xl overflow-hidden border border-neutral-200">
+                    <iframe
+                      title="VIT Bhopal Campus Satellite Map"
+                      src={googleMapsEmbedUrl}
+                      className="w-full h-96 border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === 'ai' && (
+              <div className={`p-6 rounded-2xl space-y-5 ${cardClass}`}>
+                <div>
+                  <h2 className="text-xl font-bold">AI Footpath &amp; Ramp Check</h2>
+                  <p className="text-sm opacity-80">
+                    Upload a campus gate, ramp, or footpath photo (please avoid capturing
+                    people&apos;s faces) for a live Gemini accessibility audit.
+                  </p>
+                </div>
+
+                {/* Live Upload Box */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="px-4 py-2.5 rounded-xl border-2 border-dashed border-neutral-400 cursor-pointer font-semibold flex items-center gap-2 hover:bg-neutral-100 hover:text-black">
+                    <Upload className="w-4 h-4" />
+                    {selectedFile ? selectedFile.name : 'Choose a Campus Photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <button
+                    onClick={runLiveAiCheck}
+                    disabled={!selectedFile || aiLoading}
+                    className="px-5 py-2.5 rounded-xl bg-black text-[#FACC15] font-semibold disabled:opacity-40"
+                  >
+                    {aiLoading ? 'Analyzing with Gemini...' : 'Analyze with Gemini AI'}
+                  </button>
+                </div>
+
+                {previewUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={previewUrl}
+                    alt="Uploaded campus path preview"
+                    className="w-full max-h-64 object-cover rounded-2xl border border-neutral-200"
+                  />
+                )}
+
+                {aiError && (
+                  <div className="p-4 rounded-xl bg-red-100 text-red-900 border border-red-300 text-sm font-medium">
+                    {aiError}
+                  </div>
+                )}
+
+                {aiResult && (
+                  <div className="p-5 rounded-2xl bg-[#FACC15]/15 border-2 border-[#FACC15] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-black border ${scoreColor(
+                          aiResult.score
+                        )}`}
+                      >
+                        Score: {aiResult.score}/100 ({aiResult.rating})
+                      </span>
+                      <button
+                        onClick={() =>
+                          speak(
+                            `Accessibility score ${aiResult.score} out of 100, rated ${aiResult.rating}. Mobility: ${aiResult.mobility_notes}. Vision: ${aiResult.vision_notes}. Suggested fix: ${aiResult.recommended_fix}`
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-black text-[#FACC15] text-xs font-semibold flex items-center gap-1.5"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        Read result aloud
+                      </button>
+                    </div>
+                    <div className="text-sm">
+                      <strong>Wheelchair / Mobility:</strong> {aiResult.mobility_notes}
+                    </div>
+                    <div className="text-sm">
+                      <strong>Blind / Low-Vision:</strong> {aiResult.vision_notes}
+                    </div>
+                    <div className="text-sm">
+                      <strong>Recommended Maintenance Fix:</strong>{' '}
+                      {aiResult.recommended_fix}
+                    </div>
+                  </div>
+                )}
+
+                {/* Offline Demo Backup Buttons */}
+                <div className="pt-2 border-t border-neutral-200">
+                  <div className="text-xs font-semibold opacity-60 mb-2">
+                    Quick Demo Samples (works offline):
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() =>
+                        setAiResult({
+                          score: 89,
+                          rating: 'Easy',
+                          mobility_notes:
+                            'Smooth concrete ramp with gentle incline and clear entry width.',
+                          vision_notes:
+                            'Clear handrail contrast; adding yellow edge striping would help low-vision users.',
+                          recommended_fix: 'Add yellow high-contrast strip along ramp edges.',
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl border border-neutral-300 text-sm font-semibold"
+                    >
+                      Sample: AB1 Ramp
+                    </button>
+                    <button
+                      onClick={() =>
+                        setAiResult({
+                          score: 34,
+                          rating: 'Poor',
+                          mobility_notes:
+                            '4 steep steps with no side ramp; inaccessible for wheelchairs.',
+                          vision_notes:
+                            'Unmarked step edges with no tactile warning blocks before descent.',
+                          recommended_fix:
+                            'Install modular side ramp and tactile warning strip.',
+                        })
+                      }
+                      className="px-3 py-2 rounded-xl border border-neutral-300 text-sm font-semibold"
+                    >
+                      Sample: Boys Hostel Steps
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold">Campus Fix List (Live Supabase)</h1>
+                <p className="text-sm opacity-75">
+                  Track and resolve accessibility barriers across VIT Bhopal.
+                </p>
+              </div>
+              <button
+                onClick={downloadCsv}
+                className="px-4 py-2.5 rounded-xl bg-black text-[#FACC15] font-semibold flex items-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Download CSV
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className={`p-4 rounded-2xl ${cardClass}`}>
+                <div className="text-xs opacity-70">Open Problems</div>
+                <div className="text-2xl font-black text-red-600">
+                  {reports.filter((r) => r.status === 'open').length}
+                </div>
+              </div>
+              <div className={`p-4 rounded-2xl ${cardClass}`}>
+                <div className="text-xs opacity-70">Working On It</div>
+                <div className="text-2xl font-black text-amber-600">
+                  {reports.filter((r) => r.status === 'working').length}
+                </div>
+              </div>
+              <div className={`p-4 rounded-2xl ${cardClass}`}>
+                <div className="text-xs opacity-70">Fixed</div>
+                <div className="text-2xl font-black text-green-600">
+                  {reports.filter((r) => r.status === 'fixed').length}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {reports.map((report) => (
+                <div
+                  key={report.id}
+                  className={`p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4 ${cardClass}`}
+                >
+                  <div>
+                    <div className="text-xs font-bold opacity-60">
+                      {getPlaceName(report.place_id)}
+                    </div>
+                    <div className="font-bold text-lg flex items-center gap-2">
+                      {report.status === 'fixed' ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      ) : (
+                        <AlertTriangle className="w-5 h-5 text-amber-500" />
+                      )}
+                      {report.title}
+                    </div>
+                    <div className="text-sm opacity-80">{report.note}</div>
+                  </div>
+
+                  <select
+                    value={report.status}
+                    onChange={(e) =>
+                      updateReportStatus(report.id, e.target.value as ReportStatus)
+                    }
+                    className="px-3 py-2 rounded-xl border border-neutral-300 font-semibold text-black bg-white"
+                  >
+                    <option value="open">Open</option>
+                    <option value="working">Working on it</option>
+                    <option value="fixed">Fixed</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {showSettings && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className={`w-full max-w-md p-6 rounded-2xl space-y-4 ${cardClass}`}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Accessibility Settings</h2>
+              <button onClick={() => setShowSettings(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-300 cursor-pointer">
+              <span className="font-medium">Make text bigger</span>
+              <input
+                type="checkbox"
+                checked={bigText}
+                onChange={(e) => setBigText(e.target.checked)}
+                className="w-5 h-5"
+              />
+            </label>
+
+            <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-300 cursor-pointer">
+              <span className="font-medium">Dark high contrast</span>
+              <input
+                type="checkbox"
+                checked={highContrast}
+                onChange={(e) => setHighContrast(e.target.checked)}
+                className="w-5 h-5"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
