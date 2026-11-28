@@ -449,6 +449,12 @@ SugamPath is built around a simple belief:
 
 Made for the VIT Bhopal campus community.
 
+---
+
+## 👥🛠️ Credits
+
+This project was made with the enormous help from our alumni's site <a href="https://vitsta360.techynar.com/">VITsta 360</a>
+
 <div align="center">
 
 ### 🟡 SugamPath · सुगमपथ
