@@ -15,6 +15,7 @@ import {
   X,
   CheckCircle2,
   AlertTriangle,
+  ExternalLink,
 } from 'lucide-react';
 
 type Mode = 'traveller' | 'worker';
@@ -28,7 +29,7 @@ export default function Home() {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromId, setFromId] = useState('main-gate');
-  const [toId, setToId] = useState('academic-block');
+  const [toId, setToId] = useState('ab1');
   const [showSettings, setShowSettings] = useState(false);
   const [bigText, setBigText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
@@ -53,6 +54,9 @@ export default function Home() {
     p.name.toLowerCase().includes(query.toLowerCase())
   );
 
+  const fromPlace = places.find((p) => p.id === fromId) ?? places[0];
+  const toPlace = places.find((p) => p.id === toId) ?? places[0];
+
   const getPlaceName = (placeId: string | null) => {
     if (!placeId) return 'VIT Bhopal Campus';
     return places.find((p) => p.id === placeId)?.name ?? placeId;
@@ -66,11 +70,9 @@ export default function Home() {
   };
 
   const updateReportStatus = async (id: string, status: ReportStatus) => {
-    // Optimistically update UI immediately
     setReports((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
-    // Save change to Supabase
     await supabase.from('reports').update({ status }).eq('id', id);
   };
 
@@ -97,6 +99,15 @@ export default function Home() {
     return 'bg-red-100 text-red-900 border-red-300';
   };
 
+  const googleMapsEmbedUrl = toPlace
+    ? `https://maps.google.com/maps?q=${toPlace.lat},${toPlace.lng}&t=k&z=18&output=embed`
+    : '';
+
+  const googleMapsDirectUrl =
+    fromPlace && toPlace
+      ? `https://www.google.com/maps/dir/?api=1&origin=${fromPlace.lat},${fromPlace.lng}&destination=${toPlace.lat},${toPlace.lng}&travelmode=walking`
+      : '';
+
   const bgClass = highContrast
     ? 'bg-black text-white'
     : 'bg-[#F8F6F1] text-neutral-900';
@@ -106,7 +117,6 @@ export default function Home() {
 
   return (
     <div className={`min-h-screen ${bgClass} ${bigText ? 'text-lg' : 'text-base'}`}>
-      {/* Top Navbar */}
       <header
         className={`sticky top-0 z-20 border-b ${
           highContrast ? 'bg-black border-yellow-400' : 'bg-white border-neutral-200'
@@ -301,21 +311,60 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950">
-                  <div className="font-bold mb-1">Recommended Step-Free Route</div>
-                  <p className="text-sm">
-                    {getPlaceName(fromId)} → {getPlaceName(toId)} · Step-free paved
-                    walkway · Avoids reported barriers.
-                  </p>
-                </div>
-
-                <div className="h-64 rounded-2xl border-2 border-dashed border-neutral-300 flex flex-col items-center justify-center text-center p-4 opacity-75">
-                  <MapPin className="w-8 h-8 mb-2" />
-                  <div className="font-semibold">VIT Bhopal Leaflet Map Slot</div>
-                  <div className="text-sm">
-                    Ready to drop in the interactive Leaflet map using your Supabase coordinates.
+                {toPlace && (
+                  <div className="rounded-2xl overflow-hidden border border-neutral-200">
+                    {toPlace.photo_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={toPlace.photo_url}
+                        alt={toPlace.name}
+                        className="w-full h-60 object-cover"
+                      />
+                    ) : (
+                      <div className="h-44 bg-neutral-100 text-neutral-600 flex flex-col items-center justify-center p-4 text-center">
+                        <Camera className="w-7 h-7 mb-1.5 opacity-60" />
+                        <div className="font-semibold text-sm">
+                          Photo for {toPlace.name} not uploaded yet
+                        </div>
+                        <div className="text-xs opacity-75">
+                          Paste an image URL into the photo_url column in Supabase Table Editor → places.
+                        </div>
+                      </div>
+                    )}
+                    <div className="p-4 bg-blue-50 text-blue-950 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="font-bold">
+                          Accessible Path: {fromPlace?.name} → {toPlace.name}
+                        </div>
+                        <p className="text-sm">
+                          Score: {toPlace.score}/100 · {toPlace.surface} ·{' '}
+                          {toPlace.has_ramp ? 'Ramp available' : 'No ramp'} · {toPlace.notes}
+                        </p>
+                      </div>
+                      <a
+                        href={googleMapsDirectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-black text-[#FACC15] text-sm font-semibold flex items-center gap-1.5"
+                      >
+                        Open Walking Route in Google Maps
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {googleMapsEmbedUrl && (
+                  <div className="rounded-2xl overflow-hidden border border-neutral-200">
+                    <iframe
+                      title="VIT Bhopal Campus Satellite Map"
+                      src={googleMapsEmbedUrl}
+                      className="w-full h-96 border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -336,7 +385,7 @@ export default function Home() {
                     }
                     className="px-4 py-2.5 rounded-xl bg-black text-[#FACC15] font-semibold"
                   >
-                    Test Sample: Academic Block Ramp
+                    Test Sample: AB1 Ramp
                   </button>
                   <button
                     onClick={() =>
@@ -346,7 +395,7 @@ export default function Home() {
                     }
                     className="px-4 py-2.5 rounded-xl border border-neutral-300 font-semibold"
                   >
-                    Test Sample: Hostel Front Steps
+                    Test Sample: Boys Hostel Steps
                   </button>
                 </div>
 
