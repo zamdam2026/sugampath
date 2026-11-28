@@ -1,460 +1,439 @@
-<div align="center">
+# 🧭 SugamPath
+### Making accessibility visible. Making communities inclusive.
 
-# 🟡 SugamPath
+<p align="center">
+  <strong>A community-powered accessibility platform for identifying, reporting, and understanding physical barriers in public spaces.</strong>
+</p>
 
-### Accessible campus navigation. A more inclusive VIT Bhopal.
-
-**A campus accessibility platform designed to help students, visitors, and people with mobility or visual needs explore VIT Bhopal with greater confidence.**
-
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_SugamPath-FACC15?style=for-the-badge&logo=vercel&logoColor=111827)](https://sugampath-nine.vercel.app/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-
-<br />
-
-🌐 **[Open Live Website](https://sugampath-nine.vercel.app/)** · **[Explore the Repository](https://github.com/zamdam2026/sugampath)**
-
-<br />
-
-> **SugamPath (सुगमपथ)** — because navigating a campus should be easier for everyone.
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-15-black?logo=next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript" />
+  <img src="https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3ECF8E?logo=supabase" />
+  <img src="https://img.shields.io/badge/Leaflet-Maps-199900?logo=leaflet" />
+  <img src="https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel" />
+</p>
 
 ---
 
-## ✨ About the Project
+## ✨ Overview
 
-Finding your way around a university campus should not be an obstacle in itself.
+SugamPath is a web-based accessibility platform designed to help communities identify and report physical barriers that make public spaces difficult to navigate.
 
-SugamPath is an accessibility-focused campus navigation and infrastructure-awareness platform built for **VIT Bhopal**. It brings campus location information, accessibility indicators, route discovery, voice assistance, and AI-assisted infrastructure assessment into one interface.
+From inaccessible pathways to physical obstructions, SugamPath provides a centralized platform where users can submit reports, attach photographs, explore reported barriers on an interactive map, and track the progress of their submissions.
 
-The platform is designed with different accessibility needs in mind. Instead of treating every visitor the same, SugamPath lets people choose an accessibility profile and adapts parts of the experience accordingly.
+The platform combines geolocation, community participation, cloud-based data management, and AI-assisted image analysis to support more accessible environments.
 
-Beyond navigation, it also provides a Campus Team view for monitoring reported accessibility barriers and tracking their resolution.
-
-### 🎯 The idea
-
-- Make campus information easier to discover.
-- Make accessibility information visible before someone reaches a location.
-- Offer a more usable interface for people with different needs.
-- Help campus teams identify and track infrastructure barriers.
-- Explore how AI can assist with preliminary accessibility assessments.
-
----
+**Our goal:** Make accessibility information easier to discover, report, and act upon.
 
 ## 🚀 Features
 
-### 🧭 1. Accessibility-aware onboarding
+### 🗺️ Interactive Accessibility Map
+- Explore reported accessibility barriers on an interactive map.
+- View geographical locations of submitted reports.
+- Uses Leaflet and OpenStreetMap.
+- Supports location-based exploration.
 
-Choose a profile when opening the application:
+### 📸 Community Reporting
+- Submit accessibility reports.
+- Attach photographs as supporting evidence.
+- Associate reports with geographical coordinates.
+- Help build a shared database of accessibility concerns.
 
-| Profile | Interface adjustments |
-|---|---|
-| ♿ Wheelchair / Mobility Aid | Prioritises locations marked as having ramps and no steps. |
-| 👁️ Blind / Low Vision | Enables high contrast, larger text, and voice assistance. |
-| 🚶 Walker / Elder | Enables larger text. |
-| 🌐 General Visitor | Standard campus experience. |
+### 🤖 AI-Assisted Image Analysis
+- Uses Google's Gemini Vision API for preliminary image screening.
+- Helps assess uploaded images.
+- Keeps the Gemini API key on the server side.
+- AI results should be treated as suggestions, not verified accessibility assessments.
 
-The selected profile influences the interface and, where implemented, the ordering of campus locations.
+### 🚶 Walking Route Lookup
+- Look up walking routes between locations.
+- Explore available route alternatives.
+- View estimated distances and travel times.
 
-### 📍 2. Campus places directory
+### 👤 User Dashboard
+- Create an account and sign in.
+- Access the community dashboard.
+- View recent reports.
+- Submit and follow up on accessibility reports.
 
-Explore campus locations through a searchable directory.
+### 🛡️ Administration Dashboard
+- Protected administration routes.
+- Review and moderate community reports.
+- Update report statuses.
+- Access overview and insights.
 
-Each location can display:
-
-- Accessibility score.
-- Ramp availability.
-- Presence of steps.
-- Surface information.
-- Additional accessibility notes.
-- A linked photograph or 360° campus preview, where available.
-
-Wheelchair mode prioritises locations marked as step-free and ramp-accessible.
-
-### 🗺️ 3. Campus route discovery
-
-Select a starting location and destination to explore a campus journey.
-
-The route section includes:
-
-- Location selection.
-- A campus map embed.
-- Destination accessibility information.
-- A link to open walking directions in Google Maps.
-- A 360° destination preview when a compatible URL is available.
-
-**Current implementation note:** Google Maps provides the walking directions. SugamPath currently displays accessibility information about the destination; it does not yet calculate a guaranteed step-free route across a custom campus path network.
-
-### 🔊 4. Voice assistance
-
-SugamPath uses the browser's built-in Speech Synthesis API to read out relevant information.
-
-- Read campus location details aloud.
-- Hear accessibility information.
-- Use English or Hindi voice output, depending on browser voice availability.
-- Enable automatic voice assistance through the low-vision profile.
-
-Voice availability and pronunciation depend on the device and installed browser voices.
-
-### 🤖 5. AI-powered accessibility assessment
-
-The AI Check feature uses Google's Gemini API to analyse an uploaded campus photograph.
-
-It is designed to assess two areas:
-
-| Assessment | What it looks for |
-|---|---|
-| Mobility accessibility | Ramps, steps, slopes, and surface conditions. |
-| Visual accessibility | Tactile paving, contrast, lighting, and obstacles. |
-
-The result includes:
-
-- Accessibility score (0–100).
-- Overall rating: Easy, Fair, or Poor.
-- Mobility observations.
-- Visual accessibility observations.
-- A suggested maintenance improvement.
-
-There are also sample assessments for demonstration without calling the AI service.
-
-**Important:** AI assessments are preliminary suggestions, not certified accessibility inspections. Results should be reviewed by people familiar with the actual location.
-
-### 🛠️ 6. Campus Team dashboard
-
-A separate Campus Team view provides an overview of accessibility reports stored in Supabase.
-
-It includes:
-
-- Open issue count.
-- Issues currently being addressed.
-- Resolved issue count.
-- Location and problem details.
-- Report status updates.
-- CSV export of the fix list.
-
-The current interface reads existing reports and allows their status to be updated. A complete public issue-submission workflow is not yet implemented in this repository.
-
-### 🌏 7. English and Hindi
-
-The interface supports two languages:
-
-- English
-- हिन्दी
-
-Language selection is available during onboarding and from the main navigation.
+New accounts receive the standard `user` role. Administrator access must be granted manually by the project owner.
 
 ---
 
-## 🧰 Tech Stack
+## 🧰 Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| [Next.js 16](https://nextjs.org/) | Application framework and API routes |
-| [React 19](https://react.dev/) | Interactive user interface |
-| [TypeScript](https://www.typescriptlang.org/) | Type-safe application development |
-| [Tailwind CSS 4](https://tailwindcss.com/) | Styling and responsive layouts |
-| [Supabase](https://supabase.com/) | Campus places and report data |
-| [Google Gemini](https://ai.google.dev/) | AI-assisted photograph assessment |
-| [Leaflet](https://leafletjs.com/) | Mapping library dependency |
-| [React Leaflet](https://react-leaflet.js.org/) | React bindings for Leaflet |
-| [Google Maps](https://maps.google.com/) | Embedded campus map and external walking directions |
-| [Lucide React](https://lucide.dev/) | Interface icons |
-| Web Speech API | Browser-based voice assistance |
-| [Vercel](https://vercel.com/) | Deployment platform |
+| Next.js 15 | Application framework |
+| React 19 | User interface |
+| TypeScript | Type-safe development |
+| Tailwind CSS 3 | Styling |
+| Supabase | Backend services |
+| PostgreSQL | Database |
+| Supabase Auth | User authentication |
+| Supabase Storage | Image storage |
+| Leaflet | Interactive maps |
+| OpenStreetMap | Map data |
+| Gemini Vision | AI-assisted image screening |
+| Vercel | Deployment and hosting |
 
 ---
 
-## 🏗️ How It Works
+## 📋 Prerequisites
 
-```mermaid
-flowchart TD
-    A["Visitor opens SugamPath"] --> B["Select language and accessibility profile"]
-    B --> C["Traveller View"]
-    C --> D["Search campus places"]
-    C --> E["Explore route and campus map"]
-    C --> F["Upload campus photograph"]
-    D --> G["Supabase: places"]
-    E --> G
-    F --> H["Next.js API route"]
-    H --> I["Google Gemini API"]
-    I --> J["Accessibility assessment"]
-    C --> K["Campus Team View"]
-    K --> L["Supabase: reports"]
-    L --> M["Update status / Export CSV"]
-```
+Before setting up SugamPath, make sure you have:
 
-### Application flow
+- **Node.js:** Version 20.9 or newer.
+- **npm:** Installed alongside Node.js.
+- **Git:** For cloning the repository.
+- **Supabase account:** For database, authentication and storage.
+- **Google Gemini API key:** Optional, for AI-assisted image analysis.
 
-1. The visitor selects a language and accessibility profile.
-2. The application retrieves campus places and reports from Supabase.
-3. The interface displays location information based on the selected profile.
-4. Route discovery uses the selected locations and Google Maps.
-5. The AI Check sends an uploaded photograph to a server-side Next.js API route.
-6. The Campus Team view retrieves reports and updates their statuses in Supabase.
+Check your installed versions:
 
----
-
-## 📂 Project Structure
-
-```text
-sugampath/
-│
-├── app/
-│   ├── api/
-│   │   └── ai-check/
-│   │       └── route.ts       # Gemini-powered image analysis API
-│   │
-│   ├── globals.css            # Global styles and Tailwind import
-│   ├── layout.tsx             # Root application layout and metadata
-│   └── page.tsx               # Main SugamPath application
-│
-├── lib/
-│   └── supabase.ts            # Supabase client configuration
-│
-├── public/                    # Static assets
-│
-├── types/
-│   └── database.ts            # TypeScript database interfaces
-│
-├── .env.local                 # Local environment variables (create this)
-├── next.config.ts             # Next.js configuration
-├── package.json               # Dependencies and scripts
-├── package-lock.json          # Locked dependency versions
-└── tsconfig.json              # TypeScript configuration
+```bash
+node -v
+npm -v
+git --version
 ```
 
 ---
 
-## ⚙️ Getting Started
+## ⚙️ Installation & Local Development
 
-Want to run SugamPath locally? Follow these steps.
-
-### Prerequisites
-
-Make sure you have:
-
-- [Node.js](https://nodejs.org/) **20.9 or newer**
-- npm (included with Node.js)
-- Git
-- A Supabase project
-- A Google Gemini API key (only required for live AI image analysis)
+Follow these steps to run SugamPath on your local machine.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/zamdam2026/sugampath.git
+git clone https://github.com/sarthaksinghyre-prog/sugamPath.git
 ```
 
-### 2. Enter the project directory
+Navigate into the project directory:
 
 ```bash
-cd sugampath
+cd sugamPath
 ```
 
-### 3. Install dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
+This installs the dependencies defined in `package.json` and `package-lock.json`.
+
+### 3. Configure Supabase
+
+SugamPath uses Supabase for authentication, database operations and image storage.
+
+1. Visit [Supabase](https://supabase.com/).
+2. Create a new project.
+3. Wait for the database to finish provisioning.
+4. Open the project's SQL Editor.
+5. Execute the SQL script provided in:
+
+```text
+supabase/schema.sql
+```
+
+This initializes the database structure required by the application.
+
 ### 4. Configure environment variables
 
-Create a file named `.env.local` in the root directory:
+Create a file named `.env.local` in the root directory.
+
+Copy the following configuration into it:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Replace the placeholder values with credentials from your own projects.
+**Where to find these values:**
 
-**Where to find them:**
-
-| Variable | Where to get it |
+| Variable | Source |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API / API Keys |
-| `GEMINI_API_KEY` | Google AI Studio → Get API key |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `GEMINI_API_KEY` | Google AI Studio |
 
-Keep `.env.local` private. Never commit API keys or service-role credentials to GitHub.
+The Gemini key is optional. It is required only for the AI-assisted image analysis functionality.
 
-The two `NEXT_PUBLIC_` variables are intentionally exposed to the browser by Next.js. Use a Supabase publishable/anon key with appropriate Row Level Security policies; never put a service-role key in client-side configuration.
+**Security notes:**
+- Never commit `.env.local` to GitHub.
+- Never expose your Gemini API key in frontend code.
+- Never use your Supabase service-role key in browser code.
+- Keep database access protected through Row Level Security (RLS).
 
-### 5. Set up Supabase
+### 5. Start the development server
 
-SugamPath expects two database tables:
-
-**`places`**
-
-| Column | Type | Description |
-|---|---|---|
-| `id` | `text` | Unique place identifier |
-| `name` | `text` | Campus location name |
-| `lat` | `float8` | Latitude |
-| `lng` | `float8` | Longitude |
-| `score` | `int4` | Accessibility score |
-| `has_ramp` | `bool` | Whether a ramp is available |
-| `has_steps` | `bool` | Whether steps are present |
-| `surface` | `text` | Surface description |
-| `notes` | `text` | Additional accessibility notes |
-| `photo_url` | `text` | Optional 360° preview URL |
-| `created_at` | `timestamptz` | Creation timestamp |
-
-**`reports`**
-
-| Column | Type | Description |
-|---|---|---|
-| `id` | `text` | Unique report identifier |
-| `place_id` | `text` | Related campus place, nullable |
-| `title` | `text` | Issue title |
-| `note` | `text` | Additional details, nullable |
-| `photo_url` | `text` | Optional photograph URL |
-| `ai_score` | `int4` | Optional AI score |
-| `status` | `text` | `open`, `working`, or `fixed` |
-| `created_by` | `text` | Creator identifier, nullable |
-| `created_at` | `timestamptz` | Creation timestamp |
-
-These columns are based on the TypeScript interfaces in `types/database.ts`. Configure matching tables, suitable defaults, and access policies in your own Supabase project before running the application.
-
-**Security:** Configure Row Level Security (RLS) for both tables. Restrict report updates to authorised campus-team users in a production deployment. The current application code should not be treated as a complete authentication or role-authorisation system.
-
-### 6. Start the development server
+Run:
 
 ```bash
 npm run dev
 ```
 
-Open:
+Once the server starts, open:
 
-```text
-http://localhost:3000
-```
+**http://localhost:3000**
 
-The application should now be running locally.
+You should now be able to access the SugamPath application locally.
 
 ---
 
-## 📜 Available Scripts
+## 👑 Creating the First Administrator
+
+Newly registered accounts are assigned the `user` role by default.
+
+To grant administrator privileges:
+
+**Step 1:** Register an account using the email address you intend to use as the administrator.
+
+**Step 2:** Open your Supabase project and navigate to the SQL Editor.
+
+**Step 3:** Execute the following query, replacing the placeholder with your registered email:
+
+```sql
+UPDATE public.profiles
+SET role = 'admin'
+WHERE id = (
+    SELECT id
+    FROM auth.users
+    WHERE email = 'YOUR_ADMIN_EMAIL'
+);
+```
+
+**Step 4:** Sign out and sign back in.
+
+**Step 5:** Navigate to:
+
+```text
+http://localhost:3000/admin
+```
+
+You should now have access to the administration dashboard.
+
+Only promote trusted accounts to administrator status.
+
+---
+
+## 🏗️ Project Structure
+
+The repository is organized into the following main directories and configuration files:
+
+```text
+sugamPath/
+│
+├── app/                  # Next.js application routes
+│
+├── components/           # Reusable UI components
+│
+├── lib/                  # Shared application utilities
+│
+├── supabase/             # Supabase database configuration
+│
+├── MIGRATION_NOTES.md    # Migration documentation
+│
+├── middleware.ts         # Next.js middleware
+│
+├── next.config.ts        # Next.js configuration
+│
+├── package.json          # Dependencies and scripts
+│
+├── package-lock.json     # Dependency lockfile
+│
+├── tailwind.config.ts    # Tailwind CSS configuration
+│
+├── tsconfig.json         # TypeScript configuration
+│
+├── vercel.json           # Vercel configuration
+│
+└── README.md             # Project documentation
+```
+
+---
+
+## 📦 Available Commands
+
+The following npm scripts are defined in `package.json`:
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Starts the local development server |
-| `npm run build` | Creates a production build |
-| `npm run start` | Starts the production server |
-| `npm run lint` | Runs ESLint |
+| `npm install` | Install project dependencies |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the production application |
+| `npm run start` | Start the production server |
 
-To test the production build:
+To create a production build:
 
 ```bash
 npm run build
+```
+
+To run the production build locally:
+
+```bash
 npm run start
 ```
 
 ---
 
-## 🔐 Environment Variables
+## ☁️ Deployment on Vercel
 
-| Variable | Required for | Exposure |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Database connection | Public |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser-side Supabase client | Public |
-| `GEMINI_API_KEY` | AI photograph assessment | Server only |
+SugamPath is designed to be deployed on [Vercel](https://vercel.com/).
 
-The AI feature returns an error if `GEMINI_API_KEY` is not configured. The Supabase connection is required for loading the campus directory and report dashboard.
+### Step 1: Push your project to GitHub
+
+Make sure your project is committed and pushed to a GitHub repository.
+
+```bash
+git add .
+git commit -m "Prepare SugamPath for deployment"
+git push origin main
+```
+
+### Step 2: Import the repository into Vercel
+
+1. Log in to Vercel.
+2. Select **Add New → Project**.
+3. Import your SugamPath GitHub repository.
+4. Allow Vercel to detect the Next.js framework.
+
+### Step 3: Configure environment variables
+
+Open:
+
+```text
+Vercel → Project Settings → Environment Variables
+```
+
+Add:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+GEMINI_API_KEY
+```
+
+Use the same values configured in your local `.env.local` file.
+
+### Step 4: Deploy
+
+Click **Deploy** and wait for the production build to complete.
+
+### Step 5: Configure Supabase authentication URLs
+
+After deployment:
+
+1. Open Supabase Dashboard.
+2. Navigate to Authentication → URL Configuration.
+3. Set your deployed Vercel domain as the Site URL.
+4. Add the appropriate local and production redirect URLs.
+
+Finally, test registration, login, report submission, photograph uploads, AI screening and administrator functionality.
 
 ---
 
-## ☁️ Deployment
+## ⚠️ Important Limitations
 
-SugamPath can be deployed on [Vercel](https://vercel.com/).
+SugamPath is an accessibility-support platform, not a certified accessibility assessment system.
 
-1. Push the project to GitHub.
-2. Import the repository into Vercel.
-3. Configure the three environment variables in the Vercel project settings.
-4. Ensure the Supabase tables and access policies are configured.
-5. Deploy the application.
+A few important considerations:
 
-After deployment, test the campus directory, map, voice assistance, AI assessment, and Campus Team dashboard.
+- **Routing:** Public Nominatim and OSRM services are intended for limited use and may impose rate limits.
+- **Accessibility:** A walking route does not automatically mean a wheelchair-accessible route. Slopes, surface conditions, curbs and temporary obstructions may not be represented.
+- **AI analysis:** Gemini image screening can produce incorrect results. Human verification remains necessary.
+- **Data reliability:** Community-submitted reports should be reviewed before being treated as verified information.
+- **Security:** Public deployment should include appropriate rate limiting, moderation, privacy policies and monitoring.
 
-**Live deployment:** https://sugampath-nine.vercel.app/
+### Existing SQLite Data Migration
+
+The previous local SQLite database is not automatically transferred into the Supabase deployment.
+
+The original migration workflow uses `scripts/export_sqlite.py` from the previous project to export records to CSV.
+
+Before importing:
+
+1. Review exported records.
+2. Upload the actual image files to the Supabase `report-photos` storage bucket.
+3. Update image references to their corresponding storage URLs.
+4. Import the reviewed records into the new database.
+
+Local SQLite files are not suitable as persistent shared storage for Vercel serverless deployments.
 
 ---
 
-## 🧭 Current Scope & Future Improvements
+## 🔐 Security
 
-SugamPath is a work in progress. Some useful next steps include:
+Security is important because SugamPath handles user accounts, location information and uploaded photographs.
 
-- [ ] Build a proper campus path network with genuinely step-free route calculation.
-- [ ] Add interactive Leaflet markers for individual campus buildings and facilities.
-- [ ] Add verified campus photographs and 360° previews for more locations.
-- [ ] Add a complete issue-report submission workflow.
-- [ ] Add authentication and role-based permissions for Campus Team members.
-- [ ] Persist AI assessment results as reviewable maintenance reports.
-- [ ] Add image upload and storage through Supabase Storage.
-- [ ] Improve screen-reader support, keyboard navigation, and accessibility testing.
-- [ ] Add more detailed accessibility attributes, such as path width, slope, tactile paving, and lift availability.
-- [ ] Add better loading, empty, and database-error states.
+Recommended precautions:
+
+- Keep environment secrets out of version control.
+- Enable and maintain Supabase Row Level Security.
+- Restrict administrator permissions.
+- Validate uploaded files and user input.
+- Apply appropriate access controls to stored photographs.
+- Avoid publishing sensitive personal information in reports.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and bug reports are welcome.
+Contributions, suggestions and improvements are welcome.
+
+If you want to contribute:
 
 1. Fork the repository.
-2. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
+2. Create a feature branch.
 3. Make your changes.
-4. Run the project and check your changes.
-5. Commit:
+4. Test your changes locally.
+5. Commit and push your branch.
+6. Open a Pull Request describing your contribution.
 
-   ```bash
-   git commit -m "Add: your feature description"
-   ```
+Example:
 
-6. Push your branch:
+```bash
+git checkout -b feature/your-feature
 
-   ```bash
-   git push origin feature/your-feature-name
-   ```
+git add .
 
-7. Open a Pull Request describing your changes.
+git commit -m "Add your feature"
 
-For major changes, open an issue first to discuss the proposal.
-
----
-
-## ⚠️ Important Notes
-
-- Campus accessibility information is only as reliable as the data entered into the database. Verify conditions on-site before relying on them.
-- Google Maps walking directions are not guaranteed to be wheelchair-accessible or step-free.
-- Gemini-generated assessments are advisory and should not replace a professional accessibility audit.
-- Do not upload photographs containing identifiable people without appropriate permission.
-- A production deployment should use properly configured database access policies and appropriate team authentication.
+git push origin feature/your-feature
+```
 
 ---
 
-## 💛 Built Around Inclusion
+## 🌍 Vision
 
-SugamPath is built around a simple belief:
+Accessibility should not depend on whether someone knows which routes are safe, which facilities are usable, or where physical barriers exist.
 
-**A campus is truly accessible when everyone can navigate it with confidence.**
+SugamPath aims to make that information more visible through technology and community participation.
 
-Made for the VIT Bhopal campus community.
+**A more accessible environment begins with making barriers visible.**
 
-<div align="center">
+---
 
-### 🟡 SugamPath · सुगमपथ
+## 📄👥 Credits
 
-**Find your way. Without barriers.**
+This project was made with the enormous help from our alumni's site <a href="https://vitsta360.techynar.com/">VITsta 360</a>
 
-[Live Website](https://sugampath-nine.vercel.app/) · [GitHub Repository](https://github.com/zamdam2026/sugampath)
 
-</div>
+---
+
+<p align="center">
+  <strong>Built with ❤️ for a more accessible world.</strong>
+  <br/>
+  <a href="https://github.com/sarthaksinghyre-prog/sugamPath">GitHub Repository</a>
+</p>
