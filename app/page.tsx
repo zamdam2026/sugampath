@@ -311,7 +311,7 @@ export default function Home() {
 
   const bgClass = highContrast
     ? 'bg-black text-white'
-    : 'bg-[#F8F6F1] text-neutral-900';
+    : 'bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-neutral-900';
   const cardClass = highContrast
     ? 'bg-neutral-950 border-2 border-yellow-400 text-white'
     : 'bg-white border border-neutral-200 text-neutral-900';
