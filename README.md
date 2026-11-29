@@ -400,37 +400,6 @@ SugamPath is a work in progress. Some useful next steps include:
 
 ---
 
-## 🤝 Contributing
-
-Contributions, suggestions, and bug reports are welcome.
-
-1. Fork the repository.
-2. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-3. Make your changes.
-4. Run the project and check your changes.
-5. Commit:
-
-   ```bash
-   git commit -m "Add: your feature description"
-   ```
-
-6. Push your branch:
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-7. Open a Pull Request describing your changes.
-
-For major changes, open an issue first to discuss the proposal.
-
----
-
 ## ⚠️ Important Notes
 
 - Campus accessibility information is only as reliable as the data entered into the database. Verify conditions on-site before relying on them.
